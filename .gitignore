@@ -1,0 +1,5 @@
+/result*
+/.direnv/
+.env*
+*.key
+node_modules/
