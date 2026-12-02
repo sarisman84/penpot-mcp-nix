@@ -1,4 +1,6 @@
-# penpot mcp nix
+[![M8ven Score](https://m8ven.ai/badge/mcp/sarisman84-penpot-mcp-nix-9vm3f4?v=a0384b1e1badc9ed33ad1aba33eb3e4a)](https://m8ven.ai/mcp/sarisman84-penpot-mcp-nix-9vm3f4?s=readme)
+
+# Nixpot - Penpot mcp for Nix & NixOS
 
 Run [Penpot’s official MCP server and plugin](https://github.com/penpot/penpot/tree/develop/mcp) on `x86_64-linux`. This personal Nix package builds both parts ahead of time. You don’t need `npx`, `pnpm`, or a writable source checkout to start it.
 
