@@ -8,7 +8,7 @@ Run [Penpot’s official MCP server and plugin](https://github.com/penpot/penpot
 nix run github:sarisman84/penpot-mcp-nix
 ```
 
-This release packages `@penpot/mcp` **2.15.4**. Use it with the matching Penpot version.
+This release packages `@penpot/mcp` **2.19.1**. Use it with the matching Penpot version.
 
 1. Leave the command running. In a Penpot design file, open **Plugins** and load `http://127.0.0.1:4400/manifest.json` as a development plugin.
 2. Open the plugin, click **Connect MCP Server**, and keep its window open. Allow local network access if your browser prompts you.

@@ -4,48 +4,53 @@
   fetchurl,
   fetchPnpmDeps,
   pnpmConfigHook,
-  pnpm_10,
+  pnpm_12,
   nodejs_22,
   darkhttpd,
   bash,
   replaceVars,
 }:
 let
-  version = "2.15.4";
+  version = "2.19.1";
   src = fetchurl {
     url = "https://registry.npmjs.org/@penpot/mcp/-/mcp-${version}.tgz";
-    hash = "sha512-BjqqLNGd4diFgBNOkEofDlDavCHptsNthH88ANy/69LrSAuoeg08DJgfqZMrjnyIsrbI7Sc2MDJPVLzCQbpdoQ==";
+    hash = "sha512-pLgLfUjgaiR/NXAMe8TMYztyVHaZW7ysFhAAr26PZVXtFrsGOoSY5rm3hM3y0JCD1HHhNEXzQMio9oCNB/ej6Q==";
   };
-  # npm pack omits pnpm-lock.yaml; restore it from the matching Penpot release.
-  lockfile = fetchurl {
-    url = "https://raw.githubusercontent.com/penpot/penpot/d49fa51fefc2faaafa69bd46ec273ba48d682731/mcp/pnpm-lock.yaml";
-    hash = "sha256-XE2BqbS2omefX77A1dxjBiYVNtrzZcbLZYvDzG3HjhA=";
-  };
+  # npm pack ships the lockfile as pnpm-lock.dist.yaml; pnpm expects pnpm-lock.yaml.
+  # Shipping it in the tarball keeps the lockfile in lockstep with the release.
   postPatch = ''
-    cp ${lockfile} pnpm-lock.yaml
+    cp pnpm-lock.dist.yaml pnpm-lock.yaml
+    # pnpm 12 reads storeDir from pnpm-workspace.yaml and lets it override the
+    # store-dir set by nixpkgs' pnpm hooks; drop it so deps land in the nix store.
+    sed -i '/^storeDir:/d' pnpm-workspace.yaml
   '';
 in
 stdenvNoCC.mkDerivation (final: {
   pname = "penpot-mcp";
-  inherit version src;
-  postPatch = postPatch + ''
-    # Upstream's HTTP server respects SERVER_HOST but its websocket binds all interfaces.
-    substituteInPlace packages/server/src/PluginBridge.ts \
-      --replace-fail 'new WebSocketServer({ port: port })' 'new WebSocketServer({ port: port, host: process.env.PENPOT_MCP_SERVER_HOST ?? "localhost" })'
-  '';
+  inherit version src postPatch;
   strictDeps = true;
   pnpmDeps = fetchPnpmDeps {
     inherit (final) pname version src;
     inherit postPatch;
-    pnpm = pnpm_10;
-    fetcherVersion = 3;
-    hash = "sha256-A0HyyGAjSsrjet6TYcPdm2YcEB9HQT8SoSiVYFAsBfA=";
+    pnpm = pnpm_12;
+    fetcherVersion = 5;
+    # pnpm 12 keeps the registry metadata its supply-chain policy check needs
+    # in the cache dir (default $HOME/.cache/pnpm), which nixpkgs' fetcher
+    # does not archive. Point it into the store dir so it ships with the store.
+    prePnpmInstall = ''
+      pnpm config set cache-dir "$storePath/cache"
+    '';
+    hash = "sha256-LBu4mgqXWxos1Qmb5gdqsPHQ5GjLxdefbTZQogguS50=";
   };
   nativeBuildInputs = [
     nodejs_22
-    pnpm_10
+    pnpm_12
     pnpmConfigHook
   ];
+  # pnpmConfigHook runs this before its offline `pnpm install`.
+  prePnpmInstall = ''
+    pnpm config set cache-dir "$STORE_PATH/cache"
+  '';
   buildPhase = ''
     runHook preBuild
     pnpm -r run build

@@ -6,8 +6,11 @@ import subprocess
 import time
 from urllib.request import Request, urlopen
 
+# Since 2.19.1 the REPL server is opt-in; the test uses its port as the
+# readiness signal, so enable it explicitly.
 env = dict(os.environ, PENPOT_MCP_SERVER_HOST="127.0.0.1", PENPOT_MCP_PLUGIN_PORT="14400",
-           PENPOT_MCP_SERVER_PORT="14401", PENPOT_MCP_WEBSOCKET_PORT="14402", PENPOT_MCP_REPL_PORT="14403")
+           PENPOT_MCP_SERVER_PORT="14401", PENPOT_MCP_WEBSOCKET_PORT="14402",
+           PENPOT_MCP_REPL_PORT="14403", PENPOT_MCP_REPL_ENABLE="true")
 server = subprocess.Popen(["penpot-mcp"], env=env)
 try:
     for attempt in range(100):

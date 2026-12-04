@@ -35,7 +35,7 @@ If you prefer `home.packages` or `environment.systemPackages`, use `inputs.penpo
 
 ## Without flakes
 
-Clone this repository alongside your configuration. Your `<nixpkgs>` must provide `pnpm_10`, `pnpmConfigHook`, `fetchPnpmDeps` (fetcher version 3) and `nodejs_22`. The tested revision is in [`flake.lock`](../flake.lock).
+Clone this repository alongside your configuration. Your `<nixpkgs>` must provide `pnpm_12`, `pnpmConfigHook`, `fetchPnpmDeps` (fetcher version 5) and `nodejs_22`. The tested revision is in [`flake.lock`](../flake.lock).
 
 ```sh
 git clone https://github.com/sarisman84/penpot-mcp-nix.git
