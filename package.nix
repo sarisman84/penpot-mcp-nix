@@ -11,10 +11,10 @@
   replaceVars,
 }:
 let
-  version = "2.19.1";
+  version = "2.20.0";
   src = fetchurl {
     url = "https://registry.npmjs.org/@penpot/mcp/-/mcp-${version}.tgz";
-    hash = "sha512-pLgLfUjgaiR/NXAMe8TMYztyVHaZW7ysFhAAr26PZVXtFrsGOoSY5rm3hM3y0JCD1HHhNEXzQMio9oCNB/ej6Q==";
+    hash = "sha512-9HkSYzCBeGOTkPL0u7Wn5cLkzX0Qd+16YsL3pyTBywSRwQPGtv5siBjD0GmLhZA1OAwah6aDRQs9TxmwSWHgPQ==";
   };
   # npm pack ships the lockfile as pnpm-lock.dist.yaml; pnpm expects pnpm-lock.yaml.
   # Shipping it in the tarball keeps the lockfile in lockstep with the release.
@@ -40,7 +40,7 @@ stdenvNoCC.mkDerivation (final: {
     prePnpmInstall = ''
       pnpm config set cache-dir "$storePath/cache"
     '';
-    hash = "sha256-LBu4mgqXWxos1Qmb5gdqsPHQ5GjLxdefbTZQogguS50=";
+    hash = "sha256-LG43lnp9S5VUevV7z1c0NL+el5sP1ZCso8NLUMABY8w=";
   };
   nativeBuildInputs = [
     nodejs_22
