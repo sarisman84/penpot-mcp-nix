@@ -40,7 +40,20 @@ stdenvNoCC.mkDerivation (final: {
     prePnpmInstall = ''
       pnpm config set cache-dir "$storePath/cache"
     '';
-    hash = "sha256-LG43lnp9S5VUevV7z1c0NL+el5sP1ZCso8NLUMABY8w=";
+    # pnpm 12 records lockfile verification results in
+    # cache/lockfile-verified.jsonl, including the wall-clock time plus the
+    # lockfile's mtime and inode. The fetcher fixup only normalizes *.json
+    # files, so those volatile fields would change the output hash on every
+    # machine. Pin them; the main build installs with trust-lockfile and
+    # never consults the file.
+    postInstall = ''
+      verify_cache="$storePath/cache/lockfile-verified.jsonl"
+      if [ -f "$verify_cache" ]; then
+        jq -c 'del(.verifiedAt, .lockfile.mtimeNs, .lockfile.inode)' \
+          "$verify_cache" | sponge "$verify_cache"
+      fi
+    '';
+    hash = "sha256-ZPUuY9XLj1xuglOtNhy0Ql2flDu8qqWQGwtRUDMJ5sc=";
   };
   nativeBuildInputs = [
     nodejs_22
