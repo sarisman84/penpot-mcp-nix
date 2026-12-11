@@ -34,26 +34,14 @@ stdenvNoCC.mkDerivation (final: {
     inherit postPatch;
     pnpm = pnpm_12;
     fetcherVersion = 5;
-    # pnpm 12 keeps the registry metadata its supply-chain policy check needs
-    # in the cache dir (default $HOME/.cache/pnpm), which nixpkgs' fetcher
-    # does not archive. Point it into the store dir so it ships with the store.
-    prePnpmInstall = ''
-      pnpm config set cache-dir "$storePath/cache"
-    '';
-    # pnpm 12 records lockfile verification results in
-    # cache/lockfile-verified.jsonl, including the wall-clock time plus the
-    # lockfile's mtime and inode. The fetcher fixup only normalizes *.json
-    # files, so those volatile fields would change the output hash on every
-    # machine. Pin them; the main build installs with trust-lockfile and
-    # never consults the file.
-    postInstall = ''
-      verify_cache="$storePath/cache/lockfile-verified.jsonl"
-      if [ -f "$verify_cache" ]; then
-        jq -c 'del(.verifiedAt, .lockfile.mtimeNs, .lockfile.inode)' \
-          "$verify_cache" | sponge "$verify_cache"
-      fi
-    '';
-    hash = "sha256-ZPUuY9XLj1xuglOtNhy0Ql2flDu8qqWQGwtRUDMJ5sc=";
+    # Keep pnpm's cache dir at its default ($HOME/.cache/pnpm), outside the
+    # archived store. pnpm 12's supply-chain policy check caches live
+    # registry state there (pacquet *.jsonl files with ETags, modified
+    # timestamps and full version lists); archiving it made the deps hash
+    # drift on every rebuild once npm changed. The check itself still runs
+    # here, against the registry; the main build installs with
+    # trust-lockfile (set by pnpmConfigHook) and never reads that cache.
+    hash = "sha256-iB5bmGwSiPkG4HnwOqTcInUWdy6B3KWFtU5zadG6KCQ=";
   };
   nativeBuildInputs = [
     nodejs_22
